@@ -1,0 +1,21 @@
+name: xtream_player
+description: Liquid Glass IPTV player for your own Xtream Codes / M3U sources.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.5.1
+  dio: ^5.4.0
+  google_fonts: ^6.2.1
+  video_player: ^2.9.0
+  flutter_vlc_player: ^7.4.1
+  shared_preferences: ^2.2.0
+
+flutter:
+  uses-material-design: true
