@@ -20,12 +20,13 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(children: [
-        IndexedStack(index: _i, children: const [
-          HomePage(),
-          CatalogPage(title: 'Movies', kind: 'vod', items: vodProvider, cats: vodCatsProvider, a: Color(0xFF16D9B0), b: Color(0xFFB83DFF)),
-          CatalogPage(title: 'Series', kind: 'series', items: seriesProvider, cats: seriesCatsProvider, a: Color(0xFFFF3D6E), b: Color(0xFF2B8CFF)),
-          LiveGuidePage(),
+        IndexedStack(index: _i, children: [
+          const HomePage(),
+          CatalogPage(title: 'Movies', kind: 'vod', items: vodProvider, cats: vodCatsProvider, a: const Color(0xFF16D9B0), b: const Color(0xFFB83DFF)),
+          CatalogPage(title: 'Series', kind: 'series', items: seriesProvider, cats: seriesCatsProvider, a: const Color(0xFFFF3D6E), b: const Color(0xFF2B8CFF)),
+          const LiveGuidePage(),
         ]),
+        
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
