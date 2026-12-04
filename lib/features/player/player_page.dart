@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_vlc_player/flutter_vlc_player.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/glass.dart';
+import '../../data/epg.dart';
 
 enum Engine { native, vlc }
 
 class PlayerPage extends StatefulWidget {
-  const PlayerPage({super.key, required this.title, required this.url});
+  const PlayerPage({super.key, required this.title, required this.url, this.programs = const []});
   final String title, url;
+  final List<Program> programs;
   @override
   State<PlayerPage> createState() => _PlayerPageState();
 }
@@ -128,6 +130,30 @@ class _PlayerPageState extends State<PlayerPage> {
         ]),
       );
 
+  List<Widget> _nowPlaying() {
+    final now = DateTime.now();
+    final cur = currentOf(widget.programs, now);
+    if (cur == null) return [];
+    final nx = nextOf(widget.programs, now);
+    return [
+      const SizedBox(height: 16),
+      Glass(
+        radius: 28,
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Now playing', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Text(cur.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+          Text('${hm(cur.start)} – ${hm(cur.stop)}', style: const TextStyle(color: Colors.white60)),
+          const SizedBox(height: 10),
+          ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: cur.progress(now), minHeight: 4, backgroundColor: Colors.white24, color: Colors.white)),
+          if (cur.desc.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(cur.desc, maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70))),
+          if (nx != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text('Next · ${hm(nx.start)}  ${nx.title}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70))),
+        ]),
+      ),
+    ];
+  }
+
   Widget _row(String k, String v, {VoidCallback? onTap}) => InkWell(
         onTap: onTap,
         child: Padding(padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(k, style: const TextStyle(fontSize: 17)), Text(v, style: const TextStyle(color: Colors.white70, fontSize: 16))])),
@@ -148,6 +174,7 @@ class _PlayerPageState extends State<PlayerPage> {
           Expanded(
             child: ListView(padding: const EdgeInsets.all(20), children: [
               Text(widget.title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+              ..._nowPlaying(),
               const SizedBox(height: 16),
               Glass(
                 radius: 32,

@@ -1,26 +1,54 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/glass.dart';
+import '../../data/library.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../player/player_page.dart';
-import '../series/series_detail.dart';
+import '../player/open.dart';
+
+Future<void> signOut(WidgetRef ref) async {
+  (await SharedPreferences.getInstance()).clear();
+  ref.read(libraryProvider.notifier).reset();
+  ref.read(accountProvider.notifier).state = null;
+}
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
+
+  Widget _section(BuildContext context, WidgetRef ref, String title, List<Entry> list) {
+    if (list.isEmpty) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(padding: const EdgeInsets.only(top: 28, bottom: 14), child: Text(title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800))),
+      SizedBox(
+        height: 150,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: list.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 14),
+          itemBuilder: (_, n) => SizedBox(
+            width: 250,
+            child: ArtCard(title: list[n].item.name, imageUrl: list[n].item.icon, onTap: () => openItem(context, ref, list[n].kind, list[n].item)),
+          ),
+        ),
+      ),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final api = ref.watch(apiProvider);
-    final movies = ref.watch(vodProvider).valueOrNull ?? <Item>[];
+    final vod = ref.watch(vodProvider);
+    final movies = vod.valueOrNull ?? <Item>[];
     final series = ref.watch(seriesProvider).valueOrNull ?? <Item>[];
+    final lib = ref.watch(libraryProvider);
     final hero = movies.isEmpty ? null : movies.first;
-    void playMovie(Item m) => Navigator.push(context, MaterialPageRoute(builder: (_) => PlayerPage(title: m.name, url: api.movieUrl(m.id, m.ext))));
-    final upNext = <(Item, bool)>[...series.take(8).map((s) => (s, true)), ...movies.skip(1).take(8).map((m) => (m, false))];
+    final isFav = hero != null && lib.favs.any((e) => e.key == 'vod:${hero.id}');
+    final upNext = [...series.take(8).map((s) => Entry('series', s)), ...movies.skip(1).take(8).map((m) => Entry('vod', m))];
 
     return Stack(children: [
       const GlowBackdrop(a: Color(0xFFFF6A3D), b: Color(0xFF3355FF)),
-      ListView(padding: EdgeInsets.fromLTRB(24, MediaQuery.of(context).padding.top + kTopBar + 220, 0, 40), children: [
-        if (hero == null && movies.isEmpty && ref.watch(vodProvider).isLoading)
+      ListView(padding: EdgeInsets.fromLTRB(24, MediaQuery.of(context).padding.top + kTopBar + 200, 0, 40), children: [
+        if (hero == null && vod.isLoading)
           const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
         else if (hero != null) ...[
           const Text('Featured film', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
@@ -28,28 +56,18 @@ class HomePage extends ConsumerWidget {
           Padding(padding: const EdgeInsets.only(right: 24), child: Text(hero.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w800, height: 1.05))),
           if (hero.rating.isNotEmpty && hero.rating != 'null') Padding(padding: const EdgeInsets.only(top: 8), child: Text('Rating ${hero.rating}', style: const TextStyle(color: Colors.white70))),
           const SizedBox(height: 20),
-          Row(children: [WhitePill(label: 'Play', onTap: () => playMovie(hero)), const SizedBox(width: 12), const GlassCircle(icon: Icons.add_rounded, size: 56)]),
+          Row(children: [
+            WhitePill(label: 'Play', onTap: () => openItem(context, ref, 'vod', hero)),
+            const SizedBox(width: 12),
+            GlassCircle(icon: isFav ? Icons.check_rounded : Icons.add_rounded, size: 56, onTap: () => ref.read(libraryProvider.notifier).toggleFav('vod', hero)),
+          ]),
         ],
-        const SizedBox(height: 32),
-        const Text('Up next', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 14),
-        SizedBox(
-          height: 150,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: upNext.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 14),
-            itemBuilder: (_, n) {
-              final (it, isSeries) = upNext[n];
-              return SizedBox(
-                width: 250,
-                child: ArtCard(
-                  title: it.name, imageUrl: it.icon,
-                  onTap: () => isSeries ? Navigator.push(context, MaterialPageRoute(builder: (_) => SeriesDetailPage(series: it))) : playMovie(it),
-                ),
-              );
-            },
-          ),
+        _section(context, ref, 'Recently watched', lib.history),
+        _section(context, ref, 'Favourites', lib.favs),
+        _section(context, ref, 'Up next', upNext),
+        Padding(
+          padding: const EdgeInsets.only(top: 36),
+          child: Align(alignment: Alignment.centerLeft, child: GlassChip(label: 'Change source', selected: false, onTap: () => signOut(ref))),
         ),
       ]),
     ]);

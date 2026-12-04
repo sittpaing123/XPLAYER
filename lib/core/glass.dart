@@ -107,14 +107,16 @@ const _palette = [
 
 /// Poster/thumbnail: network image over a generated gradient fallback.
 class ArtCard extends StatelessWidget {
-  const ArtCard({super.key, required this.title, this.imageUrl = '', this.onTap});
+  const ArtCard({super.key, required this.title, this.imageUrl = '', this.onTap, this.onLongPress, this.favorite = false});
   final String title, imageUrl;
-  final VoidCallback? onTap;
+  final VoidCallback? onTap, onLongPress;
+  final bool favorite;
   @override
   Widget build(BuildContext context) {
     final c = _palette[title.hashCode.abs() % _palette.length];
     return GestureDetector(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
         child: Stack(fit: StackFit.expand, children: [
@@ -126,6 +128,7 @@ class ArtCard extends StatelessWidget {
             left: 16, right: 16, bottom: 14,
             child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
           ),
+          if (favorite) const Positioned(top: 12, right: 12, child: Icon(Icons.favorite_rounded, color: Colors.white, size: 22)),
           Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white.withValues(alpha: .18)))),
         ]),
       ),

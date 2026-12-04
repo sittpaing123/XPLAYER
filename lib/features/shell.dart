@@ -1,44 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/glass.dart';
 import '../data/providers.dart';
 import 'catalog/catalog_page.dart';
 import 'home/home_page.dart';
-import 'player/player_page.dart';
-import 'series/series_detail.dart';
+import 'live/live_guide_page.dart';
+import 'search/search_page.dart';
 
-class Shell extends ConsumerStatefulWidget {
+class Shell extends StatefulWidget {
   const Shell({super.key});
   @override
-  ConsumerState<Shell> createState() => _ShellState();
+  State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends ConsumerState<Shell> {
+class _ShellState extends State<Shell> {
   int _i = 0;
   static const _tabs = ['Home', 'Movies', 'Series', 'Live'];
 
   @override
   Widget build(BuildContext context) {
-    final api = ref.read(apiProvider);
     return Scaffold(
       body: Stack(children: [
-        IndexedStack(index: _i, children: [
-          const HomePage(),
-          CatalogPage(
-            title: 'Movies', items: vodProvider, cats: vodCatsProvider,
-            a: const Color(0xFF16D9B0), b: const Color(0xFFB83DFF),
-            onTap: (c, it) => Navigator.push(c, MaterialPageRoute(builder: (_) => PlayerPage(title: it.name, url: api.movieUrl(it.id, it.ext)))),
-          ),
-          CatalogPage(
-            title: 'Series', items: seriesProvider, cats: seriesCatsProvider,
-            a: const Color(0xFFFF3D6E), b: const Color(0xFF2B8CFF),
-            onTap: (c, it) => Navigator.push(c, MaterialPageRoute(builder: (_) => SeriesDetailPage(series: it))),
-          ),
-          CatalogPage(
-            title: 'Live', items: liveProvider, cats: liveCatsProvider,
-            a: const Color(0xFFFFB84D), b: const Color(0xFF7B3DFF),
-            onTap: (c, it) => Navigator.push(c, MaterialPageRoute(builder: (_) => PlayerPage(title: it.name, url: api.liveUrl(it.id)))),
-          ),
+        IndexedStack(index: _i, children: const [
+          HomePage(),
+          CatalogPage(title: 'Movies', kind: 'vod', items: vodProvider, cats: vodCatsProvider, a: Color(0xFF16D9B0), b: Color(0xFFB83DFF)),
+          CatalogPage(title: 'Series', kind: 'series', items: seriesProvider, cats: seriesCatsProvider, a: Color(0xFFFF3D6E), b: Color(0xFF2B8CFF)),
+          LiveGuidePage(),
         ]),
         SafeArea(
           child: Padding(
@@ -66,7 +52,7 @@ class _ShellState extends ConsumerState<Shell> {
                 ),
               ),
               const SizedBox(width: 12),
-              const GlassCircle(icon: Icons.search_rounded, size: 58), // TODO: search page
+              GlassCircle(icon: Icons.search_rounded, size: 58, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchPage()))),
             ]),
           ),
         ),

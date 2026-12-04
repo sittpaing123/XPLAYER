@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/glass.dart';
+import '../../data/library.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../player/player_page.dart';
@@ -64,7 +65,10 @@ class _SeriesDetailPageState extends ConsumerState<SeriesDetailPage> {
                                 title: Text('${e.num}. ${e.title}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
                                 subtitle: Text(e.duration.isEmpty || e.duration == 'null' ? 'Season ${e.season}' : e.duration, style: const TextStyle(color: Colors.white60)),
                                 trailing: const Icon(Icons.download_rounded, color: Colors.white70), // TODO: downloads
-                                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PlayerPage(title: '${widget.series.name} · S${e.season}:E${e.num}', url: api.episodeUrl(e.id, e.ext)))),
+                                onTap: () {
+                                  ref.read(libraryProvider.notifier).addHistory('series', widget.series);
+                                  Navigator.push(context, MaterialPageRoute(builder: (_) => PlayerPage(title: '${widget.series.name} · S${e.season}:E${e.num}', url: api.episodeUrl(e))));
+                                },
                               );
                             },
                           ),

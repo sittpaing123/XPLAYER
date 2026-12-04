@@ -10,8 +10,8 @@ import 'features/shell.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final p = await SharedPreferences.getInstance();
-  final h = p.getString('host'), u = p.getString('user'), w = p.getString('pass');
-  final saved = (h != null && u != null && w != null) ? Account(h, u, w) : null;
+  final h = p.getString('host') ?? '', u = p.getString('user') ?? '', w = p.getString('pass') ?? '', m = p.getString('m3u') ?? '';
+  final saved = (m.isNotEmpty || (h.isNotEmpty && u.isNotEmpty)) ? Account(host: h, user: u, pass: w, m3u: m) : null;
   runApp(ProviderScope(
     overrides: [accountProvider.overrideWith((ref) => saved)],
     child: const App(),

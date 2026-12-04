@@ -10,10 +10,10 @@ flutter run
 Requires Flutter >= 3.27. `flutter_vlc_player` may need extra iOS Podfile settings; see its README.
 
 ## Done
-Login (saved locally) · Home · Movies / Series / Live grids with category chips · Series seasons + episodes · Player with Native / VLC switch, speed, seek
+Xtream + M3U sources (`tvg-id` / `url-tvg` drive the guide) · Home / Movies / Series / Live · Series seasons + episodes · EPG (now/next, schedule sheet, now-playing card) · Search with recents · Favourites (long-press a card or channel, or tap + on the hero) · Recently watched · Change source · Player with Native / VLC switch, speed, seek
 
 ## TODO
-M3U parser · EPG (`xmltv.php`) · Search · Favourites + history · Audio/subtitle track pickers · Chromecast/AirPlay · Downloads · Profiles · PIN filter
+Resume position · Audio/subtitle track pickers · Chromecast/AirPlay · Downloads · Multiple profiles · PIN filter · EPG caching · M3U from local file
 
 ## CI
 `.github/workflows/build.yml` builds an Android APK and an unsigned iOS build. Store release needs signing keys in GitHub Secrets.
